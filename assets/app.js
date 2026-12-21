@@ -116,6 +116,34 @@ function statusText(shown, filtered) {
   return `${fmt.format(shown.length)} of ${cardsLabel}`;
 }
 
+// The Clipboard API needs a secure context; the execCommand fallback keeps
+// file:// pages working in browsers that refuse it.
+function legacyCopy(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('aria-hidden', 'true');
+  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.append(area);
+  area.select();
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    area.remove();
+  }
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).then(
+      () => true,
+      () => legacyCopy(text),
+    );
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+
 function matchesFilter(card, { tokens, rarity, type, priceOn, pLo, pHi }) {
   return (
     tokens.every((token) => card._hay.includes(token)) &&
@@ -268,6 +296,9 @@ function buildSearchIndex() {
     priceMax: document.getElementById('f-price-max'),
     priceMin: document.getElementById('f-price-min'),
     search: document.getElementById('search'),
+    selected: document.getElementById('selected-panel'),
+    selectedCount: document.getElementById('selected-count'),
+    selectedGrid: document.getElementById('selected-grid'),
     sort: document.getElementById('sort'),
     status: document.getElementById('status'),
   };
@@ -351,32 +382,31 @@ function buildSearchIndex() {
     }
   }
 
-  // The Clipboard API needs a secure context; the execCommand fallback keeps
-  // file:// pages working in browsers that refuse it.
-  function legacyCopy(text) {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('aria-hidden', 'true');
-    area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-    document.body.append(area);
-    area.select();
-    try {
-      return document.execCommand('copy');
-    } catch {
-      return false;
-    } finally {
-      area.remove();
+  // Selections survive filtering, re-sorting, and re-rendering.
+  function repaintGridSelections() {
+    for (const cardEl of els.grid.querySelectorAll('.card')) {
+      if (selected.has(cardEl.dataset.key)) {
+        paintSelection(cardEl);
+      }
     }
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(
-        () => true,
-        () => legacyCopy(text),
-      );
+  // The collapsible "Selected cards" panel shows every selected card with
+  // the current sort order, even when the filters exclude it from the grid.
+  function renderSelectedPanel() {
+    els.selectedCount.textContent = String(selected.size);
+    els.selected.hidden = selected.size === NO_COUNT;
+    if (selected.size === NO_COUNT) {
+      els.selectedGrid.innerHTML = '';
+      return;
     }
-    return Promise.resolve(legacyCopy(text));
+    const picked = [...selected.keys()].map((key) => byKey.get(key));
+    picked.sort(sorters[els.sort.value] || sorters.name);
+    els.selectedGrid.innerHTML = picked.map(cardHtml).join('');
+    // Everything listed here is selected by definition.
+    for (const cardEl of els.selectedGrid.querySelectorAll('.card')) {
+      paintSelection(cardEl);
+    }
   }
 
   function reportCopy(ok) {
@@ -419,7 +449,14 @@ function buildSearchIndex() {
     } else {
       selected.set(key, count);
     }
-    paintSelection(cardEl);
+    // The selected panel is rebuilt wholesale; only the element the click
+    // missed needs an explicit repaint.
+    if (els.selectedGrid.contains(cardEl)) {
+      repaintGridSelections();
+    } else {
+      paintSelection(cardEl);
+    }
+    renderSelectedPanel();
     copySelection();
   }
 
@@ -456,12 +493,8 @@ function buildSearchIndex() {
     els.status.textContent = `${statusText(shown, filtered)}${selectionNote}`;
     els.empty.hidden = Boolean(shown.length);
     els.grid.innerHTML = shown.map(cardHtml).join('');
-    // Selections survive filtering, re-sorting, and re-rendering.
-    for (const cardEl of els.grid.querySelectorAll('.card')) {
-      if (selected.has(cardEl.dataset.key)) {
-        paintSelection(cardEl);
-      }
-    }
+    repaintGridSelections();
+    renderSelectedPanel();
   }
 
   // --- events ---------------------------------------------------------------
@@ -502,6 +535,7 @@ function buildSearchIndex() {
     els.fType.addEventListener('change', render);
     els.fReset.addEventListener('click', resetFilters);
     els.grid.addEventListener('click', onGridClick);
+    els.selectedGrid.addEventListener('click', onGridClick);
     document.addEventListener('keydown', onKeydown);
   }
 

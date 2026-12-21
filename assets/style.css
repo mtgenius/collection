@@ -307,6 +307,26 @@ a.card.selected {
   margin-top: 60px;
 }
 
+/* Collapsible "Selected cards" strip above the grid. */
+.selected-panel {
+  margin-bottom: 24px;
+}
+
+.selected-panel summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.selected-panel summary:hover {
+  text-decoration: underline;
+}
+
+.selected-panel .grid {
+  margin-top: 12px;
+}
+
 footer {
   padding: 14px 20px 26px;
   font-size: 12.5px;
