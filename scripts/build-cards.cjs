@@ -357,6 +357,15 @@ async function fetchMissingCards(ids) {
 // ---------------------------------------------------------------------------
 // Join + shape the final records (only fields the web UI needs)
 // ---------------------------------------------------------------------------
+// The UI shows Scryfall's grid-size images: the ~215x300 webp sized for
+// card grids. Scryfall's API offers no grid/webp entry in image_uris, so
+// the CDN's "small" (or fallback "normal") jpg URL is rewritten in place.
+const SMALL_IMAGE_PATH = /\/(?:small|normal)\//u;
+const JPG_EXTENSION = /\.jpg(?=\?|$)/u;
+function gridImage(url) {
+  return url.replace(SMALL_IMAGE_PATH, '/grid/').replace(JPG_EXTENSION, '.webp');
+}
+
 // Double-faced cards (transform, modal, split) have null top-level
 // oracle_text/image_uris — those live on card_faces instead.
 function cardFaceValue(card, key, joiner = FACE_JOINER) {
@@ -368,7 +377,8 @@ function cardFaceValue(card, key, joiner = FACE_JOINER) {
       if (key !== FACE_IMAGE_KEY) {
         return face[key];
       }
-      return face.image_uris && (face.image_uris.small || face.image_uris.normal);
+      const faceImage = face.image_uris && (face.image_uris.small || face.image_uris.normal);
+      return faceImage && gridImage(faceImage);
     })
     .filter(Boolean);
   if (parts.length) {
@@ -381,7 +391,7 @@ function cardFaceValue(card, key, joiner = FACE_JOINER) {
 function cardImage(card) {
   const singleFace = card.image_uris && (card.image_uris.small || card.image_uris.normal);
   if (singleFace) {
-    return singleFace;
+    return gridImage(singleFace);
   }
   return cardFaceValue(card, FACE_IMAGE_KEY, IMAGE_JOINER);
 }
