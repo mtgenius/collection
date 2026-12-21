@@ -8,9 +8,9 @@ entire frontend; `data/` holds generated card data.
 
 - Source of truth is ManaBox CSV exports in the repo root: `commons.csv`,
   `uncommons.csv`, `rares.csv`. They are **gitignored** (`/*.csv`) — present on
-  the author's machine, absent in a fresh clone. `build-cards.js` exits if any
+  the author's machine, absent in a fresh clone. `scripts/build-cards.cjs` exits if any
   is missing, so data cannot be regenerated without them.
-- Regenerate the site data with `node scripts/build-cards.js` (Node ≥ 18).
+- Regenerate the site data with `node scripts/build-cards.cjs` (Node ≥ 18).
   It downloads Scryfall's `all_cards` bulk data (large download), cached in
   `scripts/.cache/` (gitignored, reused while < 24h old). `--refresh` forces a
   re-download.

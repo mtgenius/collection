@@ -1,0 +1,39 @@
+{
+  "name": "@mtgenius/collection",
+  "version": "0.0.1",
+  "private": true,
+  "description": "MTG card collection",
+  "keywords": [
+    "mtg",
+    "magic-the-gathering",
+    "collection"
+  ],
+  "homepage": "https://mtgenius.github.io/collection",
+  "bugs": {
+    "url": "https://github.com/mtgenius/collection/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mtgenius/collection.git"
+  },
+  "author": "MTGeni.us <collection@mtgenius.com>",
+  "type": "module",
+  "scripts": {
+    "test": "eslint --cache --cache-strategy content --quiet ."
+  },
+  "devDependencies": {
+    "@eslint/core": "^1.2.1",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-security": "^4.2.1",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "jiti": "^2.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3"
+  }
+}

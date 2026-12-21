@@ -1,2 +1,4 @@
 /scripts/.cache/
 /*.csv
+/.eslintcache
+node_modules/
