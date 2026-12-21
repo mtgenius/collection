@@ -1,1 +1,3 @@
-# Magic: The Gathering Collection
+# Collection
+
+[View](https://mtgenius.github.io/collection/)
