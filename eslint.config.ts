@@ -14,7 +14,7 @@ const MAX_LINES_PER_FUNCTION = 120;
 const MAX_STATEMENTS = 25;
 
 export default [
-  { ignores: ['data/cards.js', 'node_modules/', 'scripts/.cache/', '.eslintcache', 'package-lock.json', '*.csv'] },
+  { ignores: ['assets/cards.js', 'node_modules/', 'scripts/.cache/', '.eslintcache', 'package-lock.json', '*.csv'] },
 
   {
     linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error', reportUnusedInlineConfigs: 'error' },

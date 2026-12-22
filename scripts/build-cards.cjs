@@ -6,10 +6,10 @@
  * rares.csv), merges them, joins every row against Scryfall (source of truth
  * for card name, type line, rules text, images, rarity, etc.) and writes:
  *
- *   data/cards.js — the merged, enriched collection as JSON assigned to
- *                   `window.CARDS` so the page works when opened directly via
- *                   file:// (browsers block fetch() of local files on file://).
- *                   (plain JSON: sed 's/^window.CARDS = //; s/;$//' data/cards.js)
+ *   assets/cards.js — the merged, enriched collection as JSON assigned to
+ *                     `window.CARDS` so the page works when opened directly via
+ *                     file:// (browsers block fetch() of local files on file://).
+ *                     (plain JSON: sed 's/^window.CARDS = //; s/;$//' assets/cards.js)
  *
  * No external dependencies (Node >= 18). Re-run whenever the CSVs change:
  *
@@ -39,10 +39,10 @@ const CSV_FILES = ['commons.csv', 'uncommons.csv', 'rares.csv'];
 const FIRST_ARG = 2;
 const FORCE_REFRESH = process.argv.slice(FIRST_ARG).includes('--refresh');
 const ROOT = path.resolve(__dirname, '..');
-const OUT_JS = path.join(ROOT, 'data', 'cards.js');
+const OUT_JS = path.join(ROOT, 'assets', 'cards.js');
 
 // One User-Agent for every Scryfall request.
-const USER_AGENT = 'mtgenius-collection-builder/1.0 (personal card collection site)';
+const USER_AGENT = 'github.com/mtgenius/collection';
 const BULK_URL = `https://api.scryfall.com/bulk-data/${BULK_TYPE}`;
 const GZ_SUFFIX = '.gz';
 const DEFAULT_LANGUAGE = 'en';

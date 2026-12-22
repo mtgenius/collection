@@ -1,4 +1,4 @@
-/* MTGenius Collection — card search UI */
+/* MTGeni.us Collection — card search UI */
 
 :root {
   --bg: #14151a;
@@ -166,18 +166,35 @@ a.card.selected {
   box-shadow: 0 0 0 2px var(--accent);
 }
 
-/* Selection checkmark sits top-left so it never hides the owned-copies badge. */
+/* Selection check-mark sits top-left so it never hides the owned-copies
+   badge; multi-copy cards get − / + steppers inside the badge. */
 .sel {
   position: absolute;
   top: 8px;
   left: 8px;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 2px 8px;
   font-size: 12px;
   font-weight: 700;
   color: #ffffff;
   background: var(--g);
   border-radius: 999px;
+}
+
+.step {
+  min-width: 16px;
+  padding: 0 2px;
+  text-align: center;
+  background: #ffffff40;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+}
+.step:hover {
+  background: #ffffff73;
 }
 
 .thumb {
@@ -206,10 +223,12 @@ a.card.selected {
   font-size: 12px;
 }
 
+/* Owned-copies badge sits bottom-center, clear of the mana cost. */
 .qty {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 1;
   padding: 2px 8px;
   font-size: 12px;
@@ -325,6 +344,12 @@ a.card.selected {
 
 .selected-panel .grid {
   margin-top: 12px;
+}
+
+.selected-empty {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 footer {

@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Static Magic: The Gathering collection browser. The frontend is vanilla JS with no build step and no runtime
-dependencies: `index.html` + `assets/` is the entire app; `data/` holds generated card data. The npm package exists only
-for the dev toolchain (ESLint + Prettier + TypeScript config files).
+dependencies: `index.html` + `assets/` is the entire app, including the generated card data in `assets/cards.js`. The
+npm package exists only for the dev toolchain (ESLint + Prettier + TypeScript config files).
 
 ## Commands
 
@@ -25,7 +25,8 @@ ESLint turns on `js.configs.all` plus security, sonarjs, stylistic and prettier 
   style in `assets/app.js`.
 - Caps: 120 lines / 25 statements per function; no nested ternaries; function declarations (arrow consts allowed);
   comments must start capitalized.
-- ESLint ignores `data/cards.js`, root `*.csv`, and `scripts/.cache/`.
+- `no-console` applies to browser JS — `console` is exempted only in `scripts/*.cjs`.
+- ESLint ignores `assets/cards.js`, root `*.csv`, and `scripts/.cache/`.
 
 ## Data pipeline
 
@@ -35,18 +36,21 @@ ESLint turns on `js.configs.all` plus security, sonarjs, stylistic and prettier 
 - Regenerate the site data with `node scripts/build-cards.cjs` (Node ≥ 18). It downloads Scryfall's `all_cards` bulk
   data (large download), cached in `scripts/.cache/` (gitignored, reused while < 24h old). `--refresh` forces a
   re-download.
-- Outputs only `data/cards.js` (the merged JSON assigned to `window.CARDS`). Keep it committed — GitHub Pages serves
+- Outputs only `assets/cards.js` (the merged JSON assigned to `window.CARDS`). Keep it committed — GitHub Pages serves
   `main` as-is — and never hand-edit it; regenerate. If a tool ever needs plain JSON, derive it with
-  `sed 's/^window.CARDS = //; s/;$//' data/cards.js`.
+  `sed 's/^window.CARDS = //; s/;$//' assets/cards.js`.
 - Merge semantics (non-obvious): rows are keyed by Scryfall ID + foil variant because ManaBox reuses one printing ID for
   normal and foil; duplicate rows sum quantities; the CSV "Purchase price" column is deliberately ignored in favor of
   Scryfall's current market price (`usd` / `usd_foil` / `usd_etched`).
 
 ## Frontend
 
-- `index.html` declares all DOM ids; `assets/app.js` is one IIFE that reads `window.CARDS` and caches elements in `els`.
-  Keep data loading as `<script src="data/cards.js">`, not `fetch()`, so the page works from disk (`file://`). Preserve
-  that when changing data loading.
+- `index.html` declares all DOM ids. `assets/app.js` is a classic browser script (not a module): top-level constants and
+  pure helpers first, then one IIFE that wires up the DOM, reads `window.CARDS`, and caches elements in `els`.
+- Keep data loading as `<script src="assets/cards.js">` followed by `assets/app.js`, not `fetch()` or `type="module"`,
+  so the page works from disk (`file://`). Preserve that when changing data loading.
+- Search runs against `card._hay` and the type filter against `card._types`; both are computed at runtime in `app.js`,
+  not stored in `cards.js`. ESLint allows the dangling underscore only for those two fields.
 
 ## Publishing
 
